@@ -26,7 +26,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Logo />
-            <span className="font-headline text-lg">Healing Texts</span>
+            <span className="font-headline text-lg">breakupbae</span>
           </div>
         </SidebarHeader>
         <SidebarContent>

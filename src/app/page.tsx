@@ -26,15 +26,33 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { Message, MoodSuggestion } from '@/lib/types';
-import { cn, mapEmotionToValue } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { AppLayout } from '@/components/app-layout';
 
 const formSchema = z.object({
   message: z.string().min(1),
 });
 
+function WelcomeScreen({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-card">
+      <div className="max-w-md">
+        <h1 className="text-4xl font-headline font-bold mb-4">hey, i'm breakupbae</h1>
+        <p className="text-muted-foreground mb-8">
+         spill the tea. vent. get it all out. i'm here to listen. no judgment, ever.
+        </p>
+        <Button onClick={onStart} size="lg">Let's Talk</Button>
+        <p className="text-xs text-muted-foreground mt-8">
+            Your privacy is important. Conversations are not saved and are completely anonymous.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function ChatPage() {
   const { toast } = useToast();
+  const [hasStarted, setHasStarted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isAiTyping, setIsAiTyping] = useState(false);
   const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
@@ -127,13 +145,21 @@ export default function ChatPage() {
   };
 
 
+  if (!hasStarted) {
+    return (
+      <AppLayout>
+          <WelcomeScreen onStart={() => setHasStarted(true)} />
+      </AppLayout>
+    )
+  }
+
   return (
     <AppLayout>
         <div className="h-full flex flex-col">
         <header className="p-4 border-b flex justify-between items-center bg-card">
             <div>
                 <h1 className="text-xl font-headline font-semibold">
-                    Healing Texts
+                    breakupbae
                 </h1>
                 <p className="text-xs text-muted-foreground">Your private conversation</p>
             </div>
