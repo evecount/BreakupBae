@@ -1,10 +1,11 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Sparkles, Send, Loader2 } from 'lucide-react';
+import { Sparkles, Send, Loader2, Paperclip, X } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import Image from 'next/image';
 
 import { getAiChatResponse, getSuggestionsForMood } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -58,8 +59,11 @@ export default function ChatPage() {
   const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
   const [moodSuggestion, setMoodSuggestion] = useState<MoodSuggestion | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageData, setImageData] = useState<string | null>(null);
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -77,6 +81,19 @@ export default function ChatPage() {
     }
   }, [messages]);
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        setImageData(dataUrl);
+        setImagePreview(URL.createObjectURL(file));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Create a new message from the user's input and add it to the state.
     const newMessage: Message = {
@@ -84,6 +101,7 @@ export default function ChatPage() {
       text: values.message,
       sender: 'user',
       timestamp: Date.now(),
+      imageUrl: imagePreview || undefined,
     };
 
     const updatedMessages = [...messages, newMessage];
@@ -91,11 +109,17 @@ export default function ChatPage() {
     form.reset();
     setIsAiTyping(true);
 
+    const attachedImageData = imageData;
+    setImagePreview(null);
+    setImageData(null);
+
+
     startTransition(async () => {
       const result = await getAiChatResponse(
         newMessage.text,
         undefined,
-        messages
+        messages,
+        attachedImageData ?? undefined,
       );
 
       if ('error' in result) {
@@ -210,6 +234,9 @@ export default function ChatPage() {
                         : 'bg-card text-card-foreground rounded-bl-none'
                     )}
                 >
+                    {message.imageUrl && (
+                        <Image src={message.imageUrl} alt="Uploaded content" width={300} height={300} className="rounded-md mb-2" />
+                    )}
                     <p className="text-sm">{message.text}</p>
                 </div>
                 </div>
@@ -228,8 +255,35 @@ export default function ChatPage() {
             </div>
         </ScrollArea>
         <div className="p-4 border-t bg-card">
+            {imagePreview && (
+                <div className="relative mb-2 w-24 h-24">
+                <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="cover" className="rounded-md" />
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-slate-800 hover:bg-slate-900 text-white"
+                    onClick={() => {
+                        setImagePreview(null);
+                        setImageData(null);
+                        if(fileInputRef.current) fileInputRef.current.value = "";
+                    }}
+                >
+                    <X className="h-4 w-4" />
+                </Button>
+                </div>
+            )}
             <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
+                <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
+                <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isAiTyping}
+                >
+                    <Paperclip className="h-4 w-4" />
+                </Button>
                 <FormField
                 control={form.control}
                 name="message"
@@ -244,7 +298,9 @@ export default function ChatPage() {
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();
-                                form.handleSubmit(onSubmit)();
+                                if(form.getValues('message') || imagePreview) {
+                                    form.handleSubmit(onSubmit)();
+                                }
                             }
                         }}
                         disabled={isAiTyping}
@@ -253,7 +309,7 @@ export default function ChatPage() {
                     </FormItem>
                 )}
                 />
-                <Button type="submit" size="icon" disabled={isAiTyping || isPending || !form.formState.isValid}>
+                <Button type="submit" size="icon" disabled={isAiTyping || isPending || (!form.formState.isValid && !imagePreview)}>
                 <Send className="h-4 w-4" />
                 </Button>
             </form>

@@ -9,7 +9,8 @@ import { revalidatePath } from 'next/cache';
 export async function getAiChatResponse(
   userMessage: string,
   breakupContext: BreakupContext | undefined,
-  chatHistory: Message[]
+  chatHistory: Message[],
+  photoDataUri?: string,
 ): Promise<{ aiResponse: string; emotion: string } | { error: string }> {
   try {
     const pastConversations = chatHistory
@@ -21,6 +22,7 @@ export async function getAiChatResponse(
       generateEmpatheticResponse({
         userMessage,
         pastConversations,
+        photoDataUri,
       }),
       analyzeUserMessages({
         messages: userMessage,

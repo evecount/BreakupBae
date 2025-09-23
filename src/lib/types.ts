@@ -8,6 +8,7 @@ export type Message = {
   text: string;
   sender: 'user' | 'ai';
   timestamp: number;
+  imageUrl?: string;
 };
 
 export type EmotionPoint = {

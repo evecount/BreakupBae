@@ -13,6 +13,9 @@ import {z} from 'genkit';
 const GenerateEmpatheticResponseInputSchema = z.object({
   userMessage: z.string().describe('The message from the user to analyze.'),
   pastConversations: z.string().optional().describe('A summary of past conversations with the ex-partner.'),
+  photoDataUri: z.string().optional().describe(
+    "A photo of a plant, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+  )
 });
 
 export type GenerateEmpatheticResponseInput = z.infer<typeof GenerateEmpatheticResponseInputSchema>;
@@ -38,6 +41,11 @@ const prompt = ai.definePrompt({
 
   Your friend just sent you this message:
   "{{{userMessage}}}"
+  
+  {{#if photoDataUri}}
+  They also sent you this screenshot:
+  {{media url=photoDataUri}}
+  {{/if}}
 
   Here are some of your past conversations:
   {{{pastConversations}}}
