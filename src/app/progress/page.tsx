@@ -152,7 +152,7 @@ export default function ProgressPage() {
           <BarChartHorizontal className="h-12 w-12 text-muted-foreground" />
           <h2 className="mt-4 text-xl font-semibold">Not enough data yet</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Start a conversation in the chat to see your progress here.
+            Start a conversation to see your progress here.
           </p>
         </div>
       )}

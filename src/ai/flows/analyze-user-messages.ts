@@ -15,14 +15,11 @@ const AnalyzeUserMessagesInputSchema = z.object({
   messages: z
     .string()
     .describe('The user messages to analyze.'),
-  breakupContext: z.string().optional().describe('Context of the breakup, such as amicable, sad, etc.'),
-  exPartnerName: z.string().optional().describe('The name of the ex-partner.'),
 });
 export type AnalyzeUserMessagesInput = z.infer<typeof AnalyzeUserMessagesInputSchema>;
 
 const AnalyzeUserMessagesOutputSchema = z.object({
   emotionalState: z.string().describe('The emotional state of the user based on the messages.'),
-  potentialManipulationWarning: z.string().optional().describe('Warnings for potential manipulation or gaslighting, if detected.'),
 });
 export type AnalyzeUserMessagesOutput = z.infer<typeof AnalyzeUserMessagesOutputSchema>;
 
@@ -36,17 +33,11 @@ const analyzeUserMessagesPrompt = ai.definePrompt({
   output: {schema: AnalyzeUserMessagesOutputSchema},
   prompt: `You are an AI assistant designed to analyze user messages and understand their emotional state.
 
-Analyze the following messages to determine the user's emotional state. Consider the context of the breakup if provided, and the name of the ex-partner, if provided.
+Analyze the following messages to determine the user's emotional state. 
 
 Messages: {{{messages}}}
 
-{% if breakupContext %}Breakup Context: {{{breakupContext}}}{% endif %}
-{% if exPartnerName %}Ex-partner's Name: {{{exPartnerName}}}{% endif %}
-
-Based on the messages, determine the user's emotional state and provide insights into their feelings.
-Also, analyze the messages for any signs of potential manipulation or gaslighting. If you detect any, provide a warning.
-
-Respond in a format that is easily parsable by a machine.
+Based on the messages, determine the user's emotional state (e.g., sad, angry, hopeful, confused). Respond with just one or two words.
 `,
 });
 

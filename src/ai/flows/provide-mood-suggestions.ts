@@ -12,20 +12,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ProvideMoodSuggestionsInputSchema = z.object({
-  mood: z
-    .string()
-    .describe(
-      'The current mood of the user. e.g. sad, angry, happy, anxious, etc.'
-    ),
   message: z
     .string()
     .describe('The last message sent by the user.'),
-  breakupCondition: z
-    .string()
-    .optional()
-    .describe(
-      'The condition of their breakup, such as amicable or sad, to tailor the AI responses.'
-    ),
 });
 export type ProvideMoodSuggestionsInput = z.infer<
   typeof ProvideMoodSuggestionsInputSchema
@@ -52,13 +41,11 @@ const prompt = ai.definePrompt({
   name: 'provideMoodSuggestionsPrompt',
   input: {schema: ProvideMoodSuggestionsInputSchema},
   output: {schema: ProvideMoodSuggestionsOutputSchema},
-  prompt: `You are an AI assistant designed to provide content suggestions based on the user's current mood.  The suggestions should be tailored to help them find healthy distractions and coping mechanisms during a breakup. Consider the breakup condition to tailor the suggestions appropriately.
+  prompt: `You are an AI assistant and a great friend. Your friend is going through a breakup and you're there to help them find some distractions.
 
-Current Mood: {{{mood}}}
-Last Message: {{{message}}}
-Breakup Condition: {{{breakupCondition}}}
+Your friend's last message was: "{{{message}}}"
 
-Provide a list of content suggestions, including movies, books, and music, with a brief explanation of why each suggestion is suitable for the user's current mood. Focus on content that promotes healing, relaxation, or positive emotions.
+Based on that, give some suggestions for movies, books, or music that might help them feel better. Keep it light and friendly. Think about what you'd suggest to a real friend.
 `,
 });
 

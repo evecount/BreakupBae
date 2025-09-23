@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache';
 
 export async function getAiChatResponse(
   userMessage: string,
-  breakupContext: BreakupContext,
+  breakupContext: BreakupContext | undefined,
   chatHistory: Message[]
 ): Promise<{ aiResponse: string; emotion: string } | { error: string }> {
   try {
@@ -20,18 +20,14 @@ export async function getAiChatResponse(
     const [response, analysis] = await Promise.all([
       generateEmpatheticResponse({
         userMessage,
-        breakupContext: breakupContext.breakupConditions,
-        exPartnerName: breakupContext.exPartnerName,
         pastConversations,
       }),
       analyzeUserMessages({
         messages: userMessage,
-        breakupContext: breakupContext.breakupConditions,
-        exPartnerName: breakupContext.exPartnerName,
       }),
     ]);
 
-    revalidatePath('/chat');
+    revalidatePath('/');
     revalidatePath('/progress');
 
     return {
@@ -47,13 +43,10 @@ export async function getAiChatResponse(
 export async function getSuggestionsForMood(
   mood: string,
   lastMessage: string,
-  breakupContext: BreakupContext
 ): Promise<MoodSuggestion | { error: string }> {
   try {
     const result = await provideMoodSuggestions({
-      mood,
       message: lastMessage,
-      breakupCondition: breakupContext.breakupConditions,
     });
     return result;
   } catch (error) {

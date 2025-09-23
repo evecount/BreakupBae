@@ -32,8 +32,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/chat" legacyBehavior passHref>
-                <SidebarMenuButton isActive={pathname === '/chat'} tooltip="Chat">
+              <Link href="/" legacyBehavior passHref>
+                <SidebarMenuButton isActive={pathname === '/'} tooltip="Chat">
                   <MessageCircle />
                   <span>Chat</span>
                 </SidebarMenuButton>
@@ -55,7 +55,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-2 md:hidden border-b">
-           <Link href="/chat">
+           <Link href="/">
             <Button variant="ghost" size="icon">
                 <Logo />
             </Button>

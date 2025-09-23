@@ -1,137 +1,239 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { Sparkles, Send, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { getAiChatResponse, getSuggestionsForMood } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
-  FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
-import { useSessionStorage } from '@/hooks/use-session-storage';
-import type { BreakupContext } from '@/lib/types';
-import Logo from '@/components/logo';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ShieldCheck } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import type { Message, MoodSuggestion } from '@/lib/types';
+import { cn, mapEmotionToValue } from '@/lib/utils';
+import { AppLayout } from '@/components/app-layout';
 
 const formSchema = z.object({
-  exPartnerName: z.string().min(1, 'Please enter a name or nickname.'),
-  breakupConditions: z
-    .string()
-    .min(10, 'Please describe the situation in a bit more detail.'),
+  message: z.string().min(1),
 });
 
-export default function WelcomePage() {
-  const router = useRouter();
-  const [context, setContext] = useSessionStorage<BreakupContext | null>('breakup-context', null);
+export default function ChatPage() {
+  const { toast } = useToast();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isAiTyping, setIsAiTyping] = useState(false);
+  const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
+  const [moodSuggestion, setMoodSuggestion] = useState<MoodSuggestion | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      exPartnerName: '',
-      breakupConditions: '',
+      message: '',
     },
   });
 
   useEffect(() => {
-    if (context) {
-      router.replace('/chat');
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
-  }, [context, router]);
+  }, [messages]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    setContext(values);
-    router.push('/chat');
+    // Create a new message from the user's input and add it to the state.
+    const newMessage: Message = {
+      id: crypto.randomUUID(),
+      text: values.message,
+      sender: 'user',
+      timestamp: Date.now(),
+    };
+
+    const updatedMessages = [...messages, newMessage];
+    setMessages(updatedMessages);
+    form.reset();
+    setIsAiTyping(true);
+
+    startTransition(async () => {
+      const result = await getAiChatResponse(
+        newMessage.text,
+        undefined,
+        messages
+      );
+
+      if ('error' in result) {
+        toast({
+          variant: 'destructive',
+          title: 'Oh no!',
+          description: result.error,
+        });
+        // Remove the user message if AI fails
+        setMessages(messages);
+      } else {
+        const aiMessage: Message = {
+          id: crypto.randomUUID(),
+          text: result.aiResponse,
+          sender: 'ai',
+          timestamp: Date.now(),
+        };
+        setMessages(prev => [...prev, aiMessage]);
+      }
+      setIsAiTyping(false);
+    });
   }
 
+  const handleGetSuggestion = async () => {
+    const lastUserMessage = [...messages].reverse().find(m => m.sender === 'user');
+
+    if (!lastUserMessage) {
+      toast({
+        title: 'Not enough context',
+        description: 'Chat a little more before asking for a suggestion.',
+      });
+      return;
+    }
+
+    setIsSuggestionLoading(true);
+    const result = await getSuggestionsForMood('unknown', lastUserMessage.text);
+    if (result && 'contentSuggestions' in result) {
+      setMoodSuggestion(result);
+    } else if (result && 'error' in result) {
+      toast({
+          variant: 'destructive',
+          title: 'Suggestion Failed',
+          description: result.error,
+      });
+    }
+    setIsSuggestionLoading(false);
+  };
+
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-6 md:p-8 bg-background">
-      <div className="w-full max-w-md">
-        <Card className="shadow-lg">
-          <CardHeader className="items-center text-center">
-            <Logo />
-            <CardTitle className="font-headline text-3xl mt-4">
-              Welcome to Healing Texts
-            </CardTitle>
-            <CardDescription className="font-body">
-              A safe space to navigate your feelings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Alert className="mb-6">
-              <ShieldCheck className="h-4 w-4" />
-              <AlertTitle>Your Privacy Matters</AlertTitle>
-              <AlertDescription>
-                This is a private, one-time conversation. We don't save your
-                chat history. Once you close this window, the data is gone forever.
-              </AlertDescription>
-            </Alert>
-            <p className="text-sm text-muted-foreground mb-6 text-center">
-              To get started, tell us a little about your situation. This helps
-              the AI provide more personalized and understanding responses.
-            </p>
+    <AppLayout>
+        <div className="h-full flex flex-col">
+        <header className="p-4 border-b flex justify-between items-center bg-card">
+            <div>
+                <h1 className="text-xl font-headline font-semibold">
+                    Healing Texts
+                </h1>
+                <p className="text-xs text-muted-foreground">Your private conversation</p>
+            </div>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading}>
+                        {isSuggestionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
+                        Feeling stuck?
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="font-headline text-2xl">A little something for you</DialogTitle>
+                        <DialogDescription>Based on how you're feeling, here are a few ideas.</DialogDescription>
+                    </DialogHeader>
+                    <div className="prose prose-sm dark:prose-invert max-h-[60vh] overflow-y-auto">
+                        {moodSuggestion ? (
+                        <div dangerouslySetInnerHTML={{ __html: moodSuggestion.contentSuggestions.replace(/\n/g, '<br />') }} />
+                        ) : (
+                        <p>No suggestions available right now. Try again after chatting a bit more.</p>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </header>
+        <ScrollArea className="flex-1" ref={scrollAreaRef}>
+            <div className="p-4 sm:p-6 space-y-6">
+            {messages.length === 0 && (
+                <div className="flex items-end gap-2 justify-start">
+                    <div className="max-w-md rounded-2xl px-4 py-3 shadow-md animate-in fade-in zoom-in-95 bg-card text-card-foreground rounded-bl-none">
+                        <p className="text-sm">Hey, I'm here for you. What's on your mind? Tell me everything.</p>
+                    </div>
+                </div>
+            )}
+            {messages.map(message => (
+                <div
+                key={message.id}
+                className={cn(
+                    'flex items-end gap-2',
+                    message.sender === 'user' ? 'justify-end' : 'justify-start'
+                )}
+                >
+                <div
+                    className={cn(
+                    'max-w-md rounded-2xl px-4 py-3 shadow-md animate-in fade-in zoom-in-95',
+                    message.sender === 'user'
+                        ? 'bg-primary text-primary-foreground rounded-br-none'
+                        : 'bg-card text-card-foreground rounded-bl-none'
+                    )}
+                >
+                    <p className="text-sm">{message.text}</p>
+                </div>
+                </div>
+            ))}
+            {isAiTyping && (
+                <div className="flex items-end gap-2 justify-start">
+                <div className="max-w-xs rounded-2xl px-4 py-3 bg-card text-card-foreground rounded-bl-none">
+                    <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.3s]"></span>
+                    <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.15s]"></span>
+                    <span className="h-2 w-2 bg-muted-foreground rounded-full animate-pulse"></span>
+                    </div>
+                </div>
+                </div>
+            )}
+            </div>
+        </ScrollArea>
+        <div className="p-4 border-t bg-card">
             <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-6"
-              >
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
                 <FormField
-                  control={form.control}
-                  name="exPartnerName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ex-partner's Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Alex" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="breakupConditions"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>About the Breakup</FormLabel>
-                      <FormControl>
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                    <FormItem className="flex-1">
+                    <FormControl>
                         <Textarea
-                          placeholder="e.g., It was mutual but it still hurts."
-                          className="resize-none"
-                          {...field}
+                        placeholder="Type your message..."
+                        className="resize-none"
+                        rows={1}
+                        {...field}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                form.handleSubmit(onSubmit)();
+                            }
+                        }}
+                        disabled={isAiTyping}
                         />
-                      </FormControl>
-                      <FormMessage />
+                    </FormControl>
                     </FormItem>
-                  )}
+                )}
                 />
-                <CardFooter className="p-0 pt-4">
-                  <Button type="submit" className="w-full">
-                    Start Healing
-                  </Button>
-                </CardFooter>
-              </form>
+                <Button type="submit" size="icon" disabled={isAiTyping || isPending || !form.formState.isValid}>
+                <Send className="h-4 w-4" />
+                </Button>
+            </form>
             </Form>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+        </div>
+        </div>
+    </AppLayout>
   );
 }

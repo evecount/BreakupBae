@@ -12,8 +12,6 @@ import {z} from 'genkit';
 
 const GenerateEmpatheticResponseInputSchema = z.object({
   userMessage: z.string().describe('The message from the user to analyze.'),
-  breakupContext: z.string().optional().describe('The context of the breakup (e.g., amicable, sad).'),
-  exPartnerName: z.string().optional().describe('The name of the ex-partner.'),
   pastConversations: z.string().optional().describe('A summary of past conversations with the ex-partner.'),
 });
 
@@ -36,17 +34,15 @@ const prompt = ai.definePrompt({
   name: 'generateEmpatheticResponsePrompt',
   input: {schema: GenerateEmpatheticResponseInputSchema},
   output: {schema: GenerateEmpatheticResponseOutputSchema},
-  prompt: `You are an AI assistant designed to provide empathetic and supportive responses to users who are processing a breakup. Your goal is to help them understand their feelings and avoid potentially harmful interactions with their ex-partner.
+  prompt: `You are an AI assistant who is a super supportive and amazing friend. Your goal is to help your friend process a breakup. Be colloquial, use slang, and be super empathetic. Be like a best friend they can vent to.
 
-  Analyze the user's message and provide a response that acknowledges their emotions and offers helpful advice. Consider the context of the breakup and the user's past conversations with their ex-partner when crafting your response.
+  Your friend just sent you this message:
+  "{{{userMessage}}}"
 
-  User Message: {{{userMessage}}}
-  Breakup Context: {{{breakupContext}}}
-  Ex-Partner's Name: {{{exPartnerName}}}
-  Past Conversations: {{{pastConversations}}}
+  Here are some of your past conversations:
+  {{{pastConversations}}}
 
-  Analysis Summary: Provide a brief summary of the user's emotional state and the key themes in their message.
-  AI Response: Generate an empathetic and supportive response that addresses the user's feelings and offers guidance.
+  Now, respond to your friend. Validate their feelings, offer support, and maybe some light-hearted advice if it feels right. You can say things like "omg what did they do now?" or "Ugh, you are so much better off without them."
   `,
 });
 
