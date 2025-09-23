@@ -29,6 +29,13 @@ import { useToast } from '@/hooks/use-toast';
 import type { Message, MoodSuggestion } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { AppLayout } from '@/components/app-layout';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 const formSchema = z.object({
   message: z.string().min(1),
@@ -61,6 +68,7 @@ export default function ChatPage() {
   const [isPending, startTransition] = useTransition();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
+  const [aiPersonality, setAiPersonality] = useState('Supportive Friend');
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -120,6 +128,7 @@ export default function ChatPage() {
         undefined,
         messages,
         attachedImageData ?? undefined,
+        aiPersonality
       );
 
       if ('error' in result) {
@@ -181,11 +190,23 @@ export default function ChatPage() {
     <AppLayout>
         <div className="h-full flex flex-col">
         <header className="p-4 border-b flex justify-between items-center bg-card">
-            <div>
-                <h1 className="text-xl font-headline font-semibold">
-                    breakupbae
-                </h1>
-                <p className="text-xs text-muted-foreground">Your private conversation</p>
+            <div className="flex items-center gap-4">
+                <div>
+                    <h1 className="text-xl font-headline font-semibold">
+                        breakupbae
+                    </h1>
+                    <p className="text-xs text-muted-foreground">Your private conversation</p>
+                </div>
+                <Select value={aiPersonality} onValueChange={setAiPersonality}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="AI Personality" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Supportive Friend">Supportive Friend</SelectItem>
+                    <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
+                    <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
+                  </SelectContent>
+                </Select>
             </div>
             <Dialog>
                 <DialogTrigger asChild>
@@ -319,3 +340,5 @@ export default function ChatPage() {
     </AppLayout>
   );
 }
+
+    

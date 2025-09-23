@@ -11,6 +11,7 @@ export async function getAiChatResponse(
   breakupContext: BreakupContext | undefined,
   chatHistory: Message[],
   photoDataUri?: string,
+  aiPersonality?: string,
 ): Promise<{ aiResponse: string; emotion: string } | { error: string }> {
   try {
     const pastConversations = chatHistory
@@ -23,6 +24,7 @@ export async function getAiChatResponse(
         userMessage,
         pastConversations,
         photoDataUri,
+        aiPersonality,
       }),
       analyzeUserMessages({
         messages: userMessage,
@@ -56,3 +58,5 @@ export async function getSuggestionsForMood(
     return { error: 'Failed to get mood suggestions. Please try again.' };
   }
 }
+
+    

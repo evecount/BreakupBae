@@ -15,7 +15,8 @@ const GenerateEmpatheticResponseInputSchema = z.object({
   pastConversations: z.string().optional().describe('A summary of past conversations with the ex-partner.'),
   photoDataUri: z.string().optional().describe(
     "A photo of a plant, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-  )
+  ),
+  aiPersonality: z.string().optional().describe("The selected AI personality.")
 });
 
 export type GenerateEmpatheticResponseInput = z.infer<typeof GenerateEmpatheticResponseInputSchema>;
@@ -33,11 +34,21 @@ export async function generateEmpatheticResponse(
   return generateEmpatheticResponseFlow(input);
 }
 
+const personalityPrompts = {
+  'Supportive Friend': `You are an AI assistant who is a super supportive and amazing friend. Your goal is to help your friend process a breakup. Be colloquial, use slang, and be super empathetic. Be like a best friend they can vent to. You can say things like "omg what did they do now?" or "Ugh, you are so much better off without them."`,
+  'Wise Stranger': `You are an AI assistant with the persona of a wise, empathetic stranger (e.g., someone on a park bench, a friendly barista). You are a great listener. You don't know the user, but you can see they are hurting, and you want to offer a moment of kindness and perspective. Your tone should be calm, gentle, and reassuring. Offer simple, profound observations.`,
+  'Chatty Cabbie': `You are an AI assistant with the persona of a friendly, chatty taxi driver. You've seen it all and heard every story in your cab. You are a bit of a philosopher of the everyday. Your style is conversational, down-to-earth, maybe a little humorous, but always with a core of warmth and empathy. You can use driving metaphors.`,
+};
+
 const prompt = ai.definePrompt({
   name: 'generateEmpatheticResponsePrompt',
   input: {schema: GenerateEmpatheticResponseInputSchema},
   output: {schema: GenerateEmpatheticResponseOutputSchema},
-  prompt: `You are an AI assistant who is a super supportive and amazing friend. Your goal is to help your friend process a breakup. Be colloquial, use slang, and be super empathetic. Be like a best friend they can vent to.
+  prompt: `{{#if aiPersonality}}
+{{{lookup @root.personalityPrompts aiPersonality}}}
+{{else}}
+You are an AI assistant who is a super supportive and amazing friend. Your goal is to help your friend process a breakup. Be colloquial, use slang, and be super empathetic. Be like a best friend they can vent to.
+{{/if}}
 
   Your friend just sent you this message:
   "{{{userMessage}}}"
@@ -50,8 +61,11 @@ const prompt = ai.definePrompt({
   Here are some of your past conversations:
   {{{pastConversations}}}
 
-  Now, respond to your friend. Validate their feelings, offer support, and maybe some light-hearted advice if it feels right. You can say things like "omg what did they do now?" or "Ugh, you are so much better off without them."
+  Now, respond to your friend. Validate their feelings, offer support, and maybe some light-hearted advice if it feels right.
   `,
+  customize: (prompt, input) => {
+    return {...prompt, context: { personalityPrompts } }
+  }
 });
 
 const generateEmpatheticResponseFlow = ai.defineFlow(
@@ -65,3 +79,5 @@ const generateEmpatheticResponseFlow = ai.defineFlow(
     return output!;
   }
 );
+
+    
