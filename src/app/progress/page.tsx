@@ -14,7 +14,7 @@ import {
   ChartTooltipContent,
   ChartConfig,
 } from '@/components/ui/chart';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useSessionStorage } from '@/hooks/use-session-storage';
 import type { EmotionPoint } from '@/lib/types';
 import { formatTimestamp } from '@/lib/utils';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
@@ -29,7 +29,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ProgressPage() {
-  const [emotionHistory] = useLocalStorage<EmotionPoint[]>('emotion-history', []);
+  const [emotionHistory] = useSessionStorage<EmotionPoint[]>('emotion-history', []);
   const isMobile = useIsMobile();
 
   const chartData = emotionHistory.map(point => ({

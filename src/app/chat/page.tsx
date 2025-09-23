@@ -26,7 +26,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useSessionStorage } from '@/hooks/use-session-storage';
 import type { BreakupContext, EmotionPoint, Message, MoodSuggestion } from '@/lib/types';
 import { cn, mapEmotionToValue } from '@/lib/utils';
 
@@ -37,9 +37,9 @@ const formSchema = z.object({
 export default function ChatPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [context] = useLocalStorage<BreakupContext | null>('breakup-context', null);
-  const [messages, setMessages] = useLocalStorage<Message[]>('chat-history', []);
-  const [emotionHistory, setEmotionHistory] = useLocalStorage<EmotionPoint[]>('emotion-history', []);
+  const [context] = useSessionStorage<BreakupContext | null>('breakup-context', null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [emotionHistory, setEmotionHistory] = useState<EmotionPoint[]>([]);
   const [isAiTyping, setIsAiTyping] = useState(false);
   const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
   const [moodSuggestion, setMoodSuggestion] = useState<MoodSuggestion | null>(null);
@@ -47,7 +47,30 @@ export default function ChatPage() {
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const form = useForm<z.infosent, and add it to the state.
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      message: '',
+    },
+  });
+
+  useEffect(() => {
+    if (!context) {
+      router.replace('/');
+    }
+  }, [context, router]);
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [messages]);
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    // Create a new message from the user's input and add it to the state.
     const newMessage: Message = {
       id: crypto.randomUUID(),
       text: values.message,

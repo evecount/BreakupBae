@@ -25,9 +25,11 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useSessionStorage } from '@/hooks/use-session-storage';
 import type { BreakupContext } from '@/lib/types';
 import Logo from '@/components/logo';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ShieldCheck } from 'lucide-react';
 
 const formSchema = z.object({
   exPartnerName: z.string().min(1, 'Please enter a name or nickname.'),
@@ -38,7 +40,7 @@ const formSchema = z.object({
 
 export default function WelcomePage() {
   const router = useRouter();
-  const [context, setContext] = useLocalStorage<BreakupContext | null>('breakup-context', null);
+  const [context, setContext] = useSessionStorage<BreakupContext | null>('breakup-context', null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,10 +75,17 @@ export default function WelcomePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            <Alert className="mb-6">
+              <ShieldCheck className="h-4 w-4" />
+              <AlertTitle>Your Privacy Matters</AlertTitle>
+              <AlertDescription>
+                This is a private, one-time conversation. We don't save your
+                chat history. Once you close this window, the data is gone forever.
+              </AlertDescription>
+            </Alert>
             <p className="text-sm text-muted-foreground mb-6 text-center">
               To get started, tell us a little about your situation. This helps
-              the AI provide more personalized and understanding responses. This
-              information stays on your device.
+              the AI provide more personalized and understanding responses.
             </p>
             <Form {...form}>
               <form
