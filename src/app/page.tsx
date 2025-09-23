@@ -69,6 +69,7 @@ export default function ChatPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
   const [aiPersonality, setAiPersonality] = useState('Supportive Friend');
+  const [conversationMode, setConversationMode] = useState('Drunk Text');
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -128,7 +129,8 @@ export default function ChatPage() {
         undefined,
         messages,
         attachedImageData ?? undefined,
-        aiPersonality
+        aiPersonality,
+        conversationMode,
       );
 
       if ('error' in result) {
@@ -189,7 +191,7 @@ export default function ChatPage() {
   return (
     <AppLayout>
         <div className="h-full flex flex-col">
-        <header className="p-4 border-b flex justify-between items-center bg-card">
+        <header className="p-4 border-b flex justify-between items-center bg-card flex-wrap gap-2">
             <div className="flex items-center gap-4">
                 <div>
                     <h1 className="text-xl font-headline font-semibold">
@@ -197,6 +199,8 @@ export default function ChatPage() {
                     </h1>
                     <p className="text-xs text-muted-foreground">Your private conversation</p>
                 </div>
+            </div>
+            <div className='flex items-center gap-2 flex-wrap'>
                 <Select value={aiPersonality} onValueChange={setAiPersonality}>
                   <SelectTrigger className="w-[180px]">
                     <SelectValue placeholder="AI Personality" />
@@ -207,28 +211,39 @@ export default function ChatPage() {
                     <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
                   </SelectContent>
                 </Select>
+                 <Select value={conversationMode} onValueChange={setConversationMode}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Conversation Mode" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Drunk Text">Drunk Text</SelectItem>
+                    <SelectItem value="Sunday Brunch">Sunday Brunch</SelectItem>
+                    <SelectItem value="Just Broke Up">Just Broke Up</SelectItem>
+                    <SelectItem value="Best Friend Call">Best Friend Call</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading}>
+                            {isSuggestionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
+                            Feeling stuck?
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle className="font-headline text-2xl">A little something for you</DialogTitle>
+                            <DialogDescription>Based on how you're feeling, here are a few ideas.</DialogDescription>
+                        </DialogHeader>
+                        <div className="prose prose-sm dark:prose-invert max-h-[60vh] overflow-y-auto">
+                            {moodSuggestion ? (
+                            <div dangerouslySetInnerHTML={{ __html: moodSuggestion.contentSuggestions.replace(/\n/g, '<br />') }} />
+                            ) : (
+                            <p>No suggestions available right now. Try again after chatting a bit more.</p>
+                            )}
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </div>
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading}>
-                        {isSuggestionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
-                        Feeling stuck?
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle className="font-headline text-2xl">A little something for you</DialogTitle>
-                        <DialogDescription>Based on how you're feeling, here are a few ideas.</DialogDescription>
-                    </DialogHeader>
-                    <div className="prose prose-sm dark:prose-invert max-h-[60vh] overflow-y-auto">
-                        {moodSuggestion ? (
-                        <div dangerouslySetInnerHTML={{ __html: moodSuggestion.contentSuggestions.replace(/\n/g, '<br />') }} />
-                        ) : (
-                        <p>No suggestions available right now. Try again after chatting a bit more.</p>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
         </header>
         <ScrollArea className="flex-1" ref={scrollAreaRef}>
             <div className="p-4 sm:p-6 space-y-6">
@@ -340,5 +355,3 @@ export default function ChatPage() {
     </AppLayout>
   );
 }
-
-    

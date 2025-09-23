@@ -12,6 +12,7 @@ export async function getAiChatResponse(
   chatHistory: Message[],
   photoDataUri?: string,
   aiPersonality?: string,
+  conversationMode?: string
 ): Promise<{ aiResponse: string; emotion: string } | { error: string }> {
   try {
     const pastConversations = chatHistory
@@ -25,6 +26,7 @@ export async function getAiChatResponse(
         pastConversations,
         photoDataUri,
         aiPersonality,
+        conversationMode,
       }),
       analyzeUserMessages({
         messages: userMessage,
@@ -58,5 +60,3 @@ export async function getSuggestionsForMood(
     return { error: 'Failed to get mood suggestions. Please try again.' };
   }
 }
-
-    
