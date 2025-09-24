@@ -24,7 +24,7 @@ const ProvideMoodSuggestionsOutputSchema = z.object({
   contentSuggestions: z
     .string()
     .describe(
-      'A list of content suggestions (movies, books, music, playlists, etc.) aligned with the user\'s mood, including a brief explanation of why each suggestion is suitable.'
+      'A list of content suggestions (movies, books, music, playlists, dating apps, etc.) aligned with the user\'s mood, including a brief explanation of why each suggestion is suitable.'
     ),
 });
 export type ProvideMoodSuggestionsOutput = z.infer<
@@ -45,7 +45,9 @@ const prompt = ai.definePrompt({
 
 Your friend's last message was: "{{{message}}}"
 
-Based on that, give some suggestions for movies, books, music, or a themed playlist (like a "sad songs" or "empowerment anthems" playlist from Spotify or YouTube) that might help them feel better. Keep it light and friendly. Think about what you'd suggest to a real friend.
+Based on that, give some suggestions for movies, books, music, or a themed playlist (like a "sad songs" or "empowerment anthems" playlist from Spotify or YouTube) that might help them feel better. 
+If it feels like they might be ready to move on, you could also gently suggest some popular dating apps as an option for the future.
+Keep it light and friendly. Think about what you'd suggest to a real friend.
 `,
 });
 
