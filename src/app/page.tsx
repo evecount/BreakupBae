@@ -54,6 +54,9 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
         <p className="text-xs text-muted-foreground mt-8">
             Your privacy is important. Conversations are not saved and are completely anonymous.
         </p>
+        <p className="text-xs text-muted-foreground mt-2">
+            Get an honest, unvarnished perspective on the situation without being tangled up in social obligations.
+        </p>
       </div>
     </div>
   )
