@@ -3,6 +3,7 @@
 import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-responses';
 import { analyzeUserMessages } from '@/ai/flows/analyze-user-messages';
 import { provideMoodSuggestions } from '@/ai/flows/provide-mood-suggestions';
+import { findFunnyMedia } from '@/ai/flows/find-funny-media';
 import type { BreakupContext, Message, MoodSuggestion } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
@@ -13,8 +14,17 @@ export async function getAiChatResponse(
   photoDataUri?: string,
   aiPersonality?: string,
   conversationMode?: string
-): Promise<{ aiResponse: string; emotion: string } | { error: string }> {
+): Promise<{ aiResponse: string; emotion: string, mediaUrl?: string } | { error: string }> {
   try {
+    const funnyMediaResult = await findFunnyMedia({ message: userMessage });
+    if (funnyMediaResult.mediaUrl) {
+      return {
+        aiResponse: funnyMediaResult.response,
+        mediaUrl: funnyMediaResult.mediaUrl,
+        emotion: 'humor', // Assign a specific emotion for funny interactions
+      }
+    }
+
     const pastConversations = chatHistory
       .slice(-10) // Limit history to last 10 messages for context
       .map(msg => `${msg.sender}: ${msg.text}`)

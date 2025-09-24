@@ -1,11 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Sparkles, Send, Loader2, Paperclip, X } from 'lucide-react';
+import { Sparkles, Send, Loader2, Paperclip, X, Youtube } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { getAiChatResponse, getSuggestionsForMood } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -151,6 +152,7 @@ export default function ChatPage() {
           text: result.aiResponse,
           sender: 'ai',
           timestamp: Date.now(),
+          mediaUrl: result.mediaUrl,
         };
         setMessages(prev => [...prev, aiMessage]);
       }
@@ -288,6 +290,12 @@ export default function ChatPage() {
                         <Image src={message.imageUrl} alt="Uploaded content" width={300} height={300} className="rounded-md mb-2" />
                     )}
                     <p className="text-sm">{message.text}</p>
+                    {message.mediaUrl && message.sender === 'ai' && (
+                       <Link href={message.mediaUrl} target="_blank" rel="noopener noreferrer" className="mt-2 text-sm text-blue-500 hover:underline flex items-center gap-2">
+                            <Youtube className="h-5 w-5" />
+                            Watch on YouTube
+                       </Link>
+                    )}
                 </div>
                 </div>
             ))}
