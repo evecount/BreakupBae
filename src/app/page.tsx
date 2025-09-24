@@ -48,7 +48,7 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
       <div className="max-w-md">
         <h1 className="text-4xl font-headline font-bold mb-4">hey, i'm breakupbae</h1>
         <p className="text-muted-foreground mb-8">
-         spill the tea. vent. get it all out. i'm here to listen. no judgment, ever.
+         Spill the tea. Vent. Get it all out. I'm here to listen and tell you how it is.
         </p>
         <Button onClick={onStart} size="lg">Let's Talk</Button>
         <p className="text-xs text-muted-foreground mt-8">
