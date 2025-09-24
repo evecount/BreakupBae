@@ -36,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   message: z.string().min(1),
@@ -69,7 +70,7 @@ export default function ChatPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
   const [aiPersonality, setAiPersonality] = useState('Supportive Friend');
-  const [conversationMode, setConversationMode] = useState('Drunk Text');
+  const [conversationSituation, setConversationSituation] = useState('Drunk Text');
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -130,7 +131,7 @@ export default function ChatPage() {
         messages,
         attachedImageData ?? undefined,
         aiPersonality,
-        conversationMode,
+        conversationSituation,
       );
 
       if ('error' in result) {
@@ -191,7 +192,7 @@ export default function ChatPage() {
   return (
     <AppLayout>
         <div className="h-full flex flex-col">
-        <header className="p-4 border-b flex justify-between items-center bg-card flex-wrap gap-2">
+        <header className="p-4 border-b flex justify-between items-center bg-card flex-wrap gap-4">
             <div className="flex items-center gap-4">
                 <div>
                     <h1 className="text-xl font-headline font-semibold">
@@ -200,34 +201,41 @@ export default function ChatPage() {
                     <p className="text-xs text-muted-foreground">Your private conversation</p>
                 </div>
             </div>
-            <div className='flex items-center gap-2 flex-wrap'>
-                <Select value={aiPersonality} onValueChange={setAiPersonality}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="AI Personality" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Supportive Friend">Supportive Friend</SelectItem>
-                    <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
-                    <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
-                    <SelectItem value="No, they di-in't!">No, they di-in't!</SelectItem>
-                    <SelectItem value="They said WHAT?!">They said WHAT?!</SelectItem>
-                    <SelectItem value="You deserve better">You deserve better</SelectItem>
-                  </SelectContent>
-                </Select>
-                 <Select value={conversationMode} onValueChange={setConversationMode}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Conversation Mode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Drunk Text">Drunk Text</SelectItem>
-                    <SelectItem value="Sunday Brunch">Sunday Brunch</SelectItem>
-                    <SelectItem value="Just Broke Up">Just Broke Up</SelectItem>
-                    <SelectItem value="Best Friend Call">Best Friend Call</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className='flex items-center gap-4 flex-wrap'>
+                <div className='grid w-full max-w-[180px] items-center gap-1.5'>
+                  <Label htmlFor="persona">Persona</Label>
+                  <Select value={aiPersonality} onValueChange={setAiPersonality} name="persona">
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="AI Personality" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Supportive Friend">Supportive Friend</SelectItem>
+                      <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
+                      <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
+                      <SelectItem value="No, they di-in't!">No, they di-in't!</SelectItem>
+                      <SelectItem value="They said WHAT?!">They said WHAT?!</SelectItem>
+                      <SelectItem value="You deserve better">You deserve better</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                 <div className='grid w-full max-w-[180px] items-center gap-1.5'>
+                  <Label htmlFor='situation'>Situation</Label>
+                  <Select value={conversationSituation} onValueChange={setConversationSituation} name="situation">
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Conversation Situation" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Drunk Text">Drunk Text</SelectItem>
+                      <SelectItem value="On Public Transport">On Public Transport</SelectItem>
+                      <SelectItem value="Lying in Bed">Lying in Bed</SelectItem>
+                      <SelectItem value="Just Broke Up">Just Broke Up</SelectItem>
+                      <SelectItem value="Best Friend Call">Best Friend Call</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading}>
+                        <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading} className="self-end">
                             {isSuggestionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
                             Feeling stuck?
                         </Button>

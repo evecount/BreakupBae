@@ -45,7 +45,8 @@ const personalityPrompts = {
 };
 
 const modePrompts = {
-  'Sunday Brunch': `The conversation is taking place over Sunday brunch. The tone is relaxed, maybe a little gossipy, like you're catching up with a friend over mimosas.`,
+  'On Public Transport': `The user is on public transport. The tone should be discreet and understanding of the public setting. Responses should be supportive but not overly emotional or attention-drawing.`,
+  'Lying in Bed': `The user is lying in bed. This is a private, reflective space. The tone can be more intimate, gentle, and comforting. It's a time for deeper processing and emotional support.`,
   'Drunk Text': `The user is "drunk texting" their ex, but sending the messages to you instead. Your role is to be the safe space for these unfiltered thoughts. Respond with validation and support, without judgment. The tone is immediate, emotional, and raw.`,
   'Just Broke Up': `The breakup just happened. The user is in shock and emotional distress. Your responses should be extra gentle, comforting, and focused on immediate emotional safety.`,
   'Best Friend Call': `This is like a late-night phone call with a best friend. The user is likely looking for deep conversation, reassurance, and a strong sense of connection.`,
@@ -62,7 +63,7 @@ You are an AI assistant who is a super supportive and amazing friend. Your goal 
 {{/if}}
 
 {{#if conversationMode}}
-The scenario for this conversation is: {{{lookup @root.modePrompts conversationMode}}}
+The situation for this conversation is: {{{lookup @root.modePrompts conversationMode}}}
 {{/if}}
 
   Your friend just sent you this message:
