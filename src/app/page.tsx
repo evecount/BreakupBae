@@ -220,6 +220,7 @@ export default function ChatPage() {
                       <SelectItem value="Ride or Die">Ride or Die</SelectItem>
                       <SelectItem value="They said WHAT?!">They said WHAT?!</SelectItem>
                       <SelectItem value="You deserve better">You deserve better</SelectItem>
+                      <SelectItem value="Doing an Adele">Doing an Adele</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
