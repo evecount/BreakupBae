@@ -60,7 +60,7 @@ export const GenerateEmpatheticResponseInputSchema = z.object({
     .string()
     .optional()
     .describe(
-      "A photo of a plant, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A photo, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   aiPersonality: z.string().optional().describe('The selected AI personality.'),
   conversationMode: z

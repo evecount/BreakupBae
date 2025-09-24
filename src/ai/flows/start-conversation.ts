@@ -7,13 +7,15 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {personalityPrompts, modePrompts} from '@/ai/prompts';
+import type {
+  StartConversationInput,
+  StartConversationOutput,
+} from '@/lib/types';
 import {
-  personalityPrompts,
-  modePrompts,
-} from '@/ai/flows/generate-empathetic-responses';
-import type { StartConversationInput, StartConversationOutput } from '@/lib/types';
-import { StartConversationInputSchema, StartConversationOutputSchema } from '@/lib/types';
-
+  StartConversationInputSchema,
+  StartConversationOutputSchema,
+} from '@/lib/types';
 
 export async function startConversation(
   input: StartConversationInput
