@@ -1,27 +1,9 @@
-// The AI will tailor its responses based on the conditions of the breakup.
-
 'use server';
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import type { BreakupContextInput, BreakupContextOutput } from '@/lib/types';
+import { BreakupContextInputSchema, BreakupContextOutputSchema } from '@/lib/types';
 
-const BreakupContextInputSchema = z.object({
-  exName: z.string().describe('The name of the ex-partner.'),
-  breakupConditions: z
-    .string()
-    .describe(
-      'The conditions of the breakup (e.g., amicable, sad, messy, one-sided).' +  
-      'Provide as much detail as possible to help the AI understand the situation.'
-    ),
-  userMessage: z.string().describe('The user message to analyze.'),
-  aiPersonality: z.string().optional().describe("The selected AI personality."),
-});
-export type BreakupContextInput = z.infer<typeof BreakupContextInputSchema>;
-
-const BreakupContextOutputSchema = z.object({
-  aiResponse: z.string().describe('The AI-generated empathetic response.'),
-});
-export type BreakupContextOutput = z.infer<typeof BreakupContextOutputSchema>;
 
 export async function tailorResponsesToBreakupContext(
   input: BreakupContextInput

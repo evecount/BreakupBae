@@ -2,9 +2,9 @@
 
 import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-responses';
 import { analyzeUserMessages } from '@/ai/flows/analyze-user-messages';
-import { provideMoodSuggestions } from '@/ai/flows/provide-mood-suggestions';
 import { findFunnyMedia } from '@/ai/flows/find-funny-media';
-import type { BreakupContext, Message, MoodSuggestion } from '@/lib/types';
+import { startConversation as startConversationFlow } from '@/ai/flows/start-conversation';
+import type { BreakupContext, Message } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 export async function getAiChatResponse(
@@ -56,17 +56,18 @@ export async function getAiChatResponse(
   }
 }
 
-export async function getSuggestionsForMood(
-  mood: string,
-  lastMessage: string,
-): Promise<MoodSuggestion | { error: string }> {
+export async function startConversation(
+  aiPersonality: string,
+  conversationSituation: string
+): Promise<{ aiResponse: string } | { error: string }> {
   try {
-    const result = await provideMoodSuggestions({
-      message: lastMessage,
+    const result = await startConversationFlow({
+      aiPersonality,
+      conversationSituation,
     });
     return result;
   } catch (error) {
-    console.error('Error in getSuggestionsForMood:', error);
-    return { error: 'Failed to get mood suggestions. Please try again.' };
+    console.error('Error in startConversation:', error);
+    return { error: 'Failed to start conversation. Please try again.' };
   }
 }

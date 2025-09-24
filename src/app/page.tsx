@@ -8,16 +8,8 @@ import { z } from 'zod';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { getAiChatResponse, getSuggestionsForMood } from '@/lib/actions';
+import { getAiChatResponse, startConversation } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
@@ -27,7 +19,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { Message, MoodSuggestion } from '@/lib/types';
+import type { Message } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { AppLayout } from '@/components/app-layout';
 import {
@@ -42,6 +34,24 @@ import { Label } from '@/components/ui/label';
 const formSchema = z.object({
   message: z.string().min(1),
 });
+
+const personas = [
+  'Supportive Bestie',
+  'Wise Stranger',
+  'Chatty Cabbie',
+  'Ride or Die',
+  'They said WHAT?!',
+  'You deserve better',
+  'Doing an Adele',
+];
+
+const situations = [
+  'Drunk Text',
+  'On Public Transport',
+  'Lying in Bed',
+  'Just Broke Up',
+  'Best Friend Call',
+];
 
 function WelcomeScreen({ onStart }: { onStart: () => void }) {
   return (
@@ -68,8 +78,7 @@ export default function ChatPage() {
   const [hasStarted, setHasStarted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isAiTyping, setIsAiTyping] = useState(false);
-  const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
-  const [moodSuggestion, setMoodSuggestion] = useState<MoodSuggestion | null>(null);
+  const [isSpinning, setIsSpinning] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
@@ -109,7 +118,6 @@ export default function ChatPage() {
   };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Create a new message from the user's input and add it to the state.
     const newMessage: Message = {
       id: crypto.randomUUID(),
       text: values.message,
@@ -144,7 +152,6 @@ export default function ChatPage() {
           title: 'Oh no!',
           description: result.error,
         });
-        // Remove the user message if AI fails
         setMessages(messages);
       } else {
         const aiMessage: Message = {
@@ -160,31 +167,40 @@ export default function ChatPage() {
     });
   }
 
-  const handleGetSuggestion = async () => {
-    const lastUserMessage = [...messages].reverse().find(m => m.sender === 'user');
+  const handleSpinWheel = async () => {
+    setIsSpinning(true);
+    setMessages([]); // Clear existing messages
+    
+    // "Spin" for a bit to create anticipation
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    if (!lastUserMessage) {
-      toast({
-        title: 'Not enough context',
-        description: 'Chat a little more before asking for a suggestion.',
-      });
-      return;
-    }
+    const randomPersona = personas[Math.floor(Math.random() * personas.length)];
+    const randomSituation = situations[Math.floor(Math.random() * situations.length)];
 
-    setIsSuggestionLoading(true);
-    const result = await getSuggestionsForMood('unknown', lastUserMessage.text);
-    if (result && 'contentSuggestions' in result) {
-      setMoodSuggestion(result);
-    } else if (result && 'error' in result) {
-      toast({
+    setAiPersonality(randomPersona);
+    setConversationSituation(randomSituation);
+    
+    startTransition(async () => {
+      const result = await startConversation(randomPersona, randomSituation);
+      setIsSpinning(false);
+
+      if ('error' in result) {
+         toast({
           variant: 'destructive',
-          title: 'Suggestion Failed',
+          title: 'Oh no!',
           description: result.error,
-      });
-    }
-    setIsSuggestionLoading(false);
+        });
+      } else {
+        const aiMessage: Message = {
+          id: crypto.randomUUID(),
+          text: result.aiResponse,
+          sender: 'ai',
+          timestamp: Date.now(),
+        };
+        setMessages([aiMessage]);
+      }
+    });
   };
-
 
   if (!hasStarted) {
     return (
@@ -214,13 +230,7 @@ export default function ChatPage() {
                       <SelectValue placeholder="AI Personality" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Supportive Bestie">Supportive Bestie</SelectItem>
-                      <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
-                      <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
-                      <SelectItem value="Ride or Die">Ride or Die</SelectItem>
-                      <SelectItem value="They said WHAT?!">They said WHAT?!</SelectItem>
-                      <SelectItem value="You deserve better">You deserve better</SelectItem>
-                      <SelectItem value="Doing an Adele">Doing an Adele</SelectItem>
+                      {personas.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -231,45 +241,30 @@ export default function ChatPage() {
                       <SelectValue placeholder="Conversation Situation" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Drunk Text">Drunk Text</SelectItem>
-                      <SelectItem value="On Public Transport">On Public Transport</SelectItem>
-                      <SelectItem value="Lying in Bed">Lying in Bed</SelectItem>
-                      <SelectItem value="Just Broke Up">Just Broke Up</SelectItem>
-                      <SelectItem value="Best Friend Call">Best Friend Call</SelectItem>
+                      {situations.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button variant="outline" size="sm" onClick={handleGetSuggestion} disabled={isSuggestionLoading} className="self-end">
-                            {isSuggestionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
-                            Feeling stuck?
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle className="font-headline text-2xl">A little something for you</DialogTitle>
-                            <DialogDescription>Based on how you're feeling, here are a few ideas.</DialogDescription>
-                        </DialogHeader>
-                        <div className="prose prose-sm dark:prose-invert max-h-[60vh] overflow-y-auto">
-                            {moodSuggestion ? (
-                            <div dangerouslySetInnerHTML={{ __html: moodSuggestion.contentSuggestions.replace(/\n/g, '<br />') }} />
-                            ) : (
-                            <p>No suggestions available right now. Try again after chatting a bit more.</p>
-                            )}
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <Button variant="outline" size="sm" onClick={handleSpinWheel} disabled={isSpinning || isPending} className="self-end">
+                    {isSpinning ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Sparkles className="mr-2 h-4 w-4" />}
+                    Feeling stuck?
+                </Button>
             </div>
         </header>
         <ScrollArea className="flex-1" ref={scrollAreaRef}>
             <div className="p-4 sm:p-6 space-y-6">
-            {messages.length === 0 && (
+            {messages.length === 0 && !isSpinning && (
                 <div className="flex items-end gap-2 justify-start">
                     <div className="max-w-md rounded-2xl px-4 py-3 shadow-md animate-in fade-in zoom-in-95 bg-card text-card-foreground rounded-bl-none">
                         <p className="text-sm">Hey, I'm here for you. What's on your mind? Tell me everything.</p>
                     </div>
                 </div>
+            )}
+            {isSpinning && (
+               <div className="flex flex-col items-center justify-center h-full p-8 text-center">
+                  <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+                  <p className="text-muted-foreground">Spinning up a new scenario...</p>
+              </div>
             )}
             {messages.map(message => (
                 <div
@@ -339,7 +334,7 @@ export default function ChatPage() {
                     variant="ghost" 
                     size="icon"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={isAiTyping}
+                    disabled={isAiTyping || isSpinning}
                 >
                     <Paperclip className="h-4 w-4" />
                 </Button>
@@ -362,13 +357,13 @@ export default function ChatPage() {
                                 }
                             }
                         }}
-                        disabled={isAiTyping}
+                        disabled={isAiTyping || isSpinning}
                         />
                     </FormControl>
                     </FormItem>
                 )}
                 />
-                <Button type="submit" size="icon" disabled={isAiTyping || isPending || (!form.formState.isValid && !imagePreview)}>
+                <Button type="submit" size="icon" disabled={isAiTyping || isPending || isSpinning || (!form.formState.isValid && !imagePreview)}>
                 <Send className="h-4 w-4" />
                 </Button>
             </form>

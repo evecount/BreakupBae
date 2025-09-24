@@ -4,12 +4,12 @@
  * @fileOverview A flow to find funny media based on the user's message.
  *
  * - findFunnyMedia - A function that finds a funny video and returns a response.
- * - FindFunnyMediaInput - The input type for the findFunnyMedia function.
- * - FindFunnyMediaOutput - The return type for the findFunnyMedia function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { FindFunnyMediaInput, FindFunnyMediaOutput } from '@/lib/types';
+import { FindFunnyMediaInputSchema, FindFunnyMediaOutputSchema } from '@/lib/types';
 
 const findYoutubeVideo = ai.defineTool(
   {
@@ -31,17 +31,6 @@ const findYoutubeVideo = ai.defineTool(
     };
   }
 )
-
-const FindFunnyMediaInputSchema = z.object({
-  message: z.string().describe('The user message to analyze for funny content.'),
-});
-export type FindFunnyMediaInput = z.infer<typeof FindFunnyMediaInputSchema>;
-
-const FindFunnyMediaOutputSchema = z.object({
-  response: z.string().describe('A short, funny text response (e.g., "LMAO", "LOL").'),
-  mediaUrl: z.string().optional().describe('The URL of the funny media found.'),
-});
-export type FindFunnyMediaOutput = z.infer<typeof FindFunnyMediaOutputSchema>;
 
 export async function findFunnyMedia(
   input: FindFunnyMediaInput
