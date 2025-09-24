@@ -32,7 +32,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/" legacyBehavior passHref>
+              <Link href="/">
                 <SidebarMenuButton isActive={pathname === '/'} tooltip="Chat">
                   <MessageCircle />
                   <span>Chat</span>
@@ -40,7 +40,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <Link href="/progress" legacyBehavior passHref>
+              <Link href="/progress">
                 <SidebarMenuButton
                   isActive={pathname === '/progress'}
                   tooltip="Progress"
