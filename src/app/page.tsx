@@ -140,7 +140,6 @@ export default function ChatPage() {
     startTransition(async () => {
       const result = await getAiChatResponse(
         newMessage.text,
-        undefined,
         messages,
         attachedImageData ?? undefined,
         aiPersonality,

@@ -4,18 +4,38 @@ import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-respo
 import { analyzeUserMessages } from '@/ai/flows/analyze-user-messages';
 import { findFunnyMedia } from '@/ai/flows/find-funny-media';
 import { startConversation as startConversationFlow } from '@/ai/flows/start-conversation';
-import type { BreakupContext, Message } from '@/lib/types';
+import { tailorResponsesToBreakupContext } from '@/ai/flows/tailor-responses-to-breakup-context';
+import type { Message } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 export async function getAiChatResponse(
   userMessage: string,
-  breakupContext: BreakupContext | undefined,
   chatHistory: Message[],
   photoDataUri?: string,
   aiPersonality?: string,
   conversationMode?: string
 ): Promise<{ aiResponse: string; emotion: string, mediaUrl?: string } | { error: string }> {
   try {
+    // If a photo is uploaded, we assume it's for context with a specific persona
+    if (photoDataUri && (aiPersonality === 'Chatty Cabbie')) {
+        const response = await tailorResponsesToBreakupContext({
+            userMessage,
+            exName: "your ex", // Placeholder, can be improved later
+            breakupConditions: "The user has uploaded a screenshot of your conversation.",
+            photoDataUri,
+            aiPersonality,
+        });
+
+        const analysis = await analyzeUserMessages({
+            messages: userMessage,
+        });
+
+        return {
+            aiResponse: response.aiResponse,
+            emotion: analysis.emotionalState,
+        };
+    }
+
     const funnyMediaResult = await findFunnyMedia({ message: userMessage });
     if (funnyMediaResult.mediaUrl) {
       return {
@@ -59,7 +79,7 @@ export async function getAiChatResponse(
 export async function startConversation(
   aiPersonality: string,
   conversationSituation: string
-): Promise<{ aiResponse: string } | { error: string }> {
+): Promise<{ aiResponse:string } | { error: string }> {
   try {
     const result = await startConversationFlow({
       aiPersonality,
