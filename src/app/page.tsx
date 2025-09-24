@@ -69,7 +69,7 @@ export default function ChatPage() {
   const [isPending, startTransition] = useTransition();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
-  const [aiPersonality, setAiPersonality] = useState('Supportive Friend');
+  const [aiPersonality, setAiPersonality] = useState('Supportive Bestie');
   const [conversationSituation, setConversationSituation] = useState('Drunk Text');
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -209,7 +209,7 @@ export default function ChatPage() {
                       <SelectValue placeholder="AI Personality" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Supportive Friend">Supportive Friend</SelectItem>
+                      <SelectItem value="Supportive Bestie">Supportive Bestie</SelectItem>
                       <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
                       <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
                       <SelectItem value="No, they di-in't!">No, they di-in't!</SelectItem>
