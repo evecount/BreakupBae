@@ -51,6 +51,7 @@ const situations = [
   'Lying in Bed',
   'Just Broke Up',
   'Best Friend Call',
+  "They've Moved On",
 ];
 
 function WelcomeScreen({ onStart }: { onStart: () => void }) {
