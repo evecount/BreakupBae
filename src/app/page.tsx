@@ -212,7 +212,7 @@ export default function ChatPage() {
                       <SelectItem value="Supportive Bestie">Supportive Bestie</SelectItem>
                       <SelectItem value="Wise Stranger">Wise Stranger</SelectItem>
                       <SelectItem value="Chatty Cabbie">Chatty Cabbie</SelectItem>
-                      <SelectItem value="No, they di-in't!">No, they di-in't!</SelectItem>
+                      <SelectItem value="Ride or Die">Ride or Die</SelectItem>
                       <SelectItem value="They said WHAT?!">They said WHAT?!</SelectItem>
                       <SelectItem value="You deserve better">You deserve better</SelectItem>
                     </SelectContent>
