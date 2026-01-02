@@ -48,6 +48,7 @@ const personas = [
   'Protective Older Brother',
   'Clever Mum',
   'Funny Dad',
+  'Spicy Grandma Iris',
 ];
 
 const situations = [
