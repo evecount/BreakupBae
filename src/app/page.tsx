@@ -49,6 +49,7 @@ const personas = [
   'Clever Mum',
   'Funny Dad',
   'Spicy Grandma Iris',
+  'Slavic Ivanka',
 ];
 
 const situations = [
@@ -348,7 +349,7 @@ export default function ChatPage() {
                 </div>
             )}
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
+            <form onSubmit={form. handleSubmit(onSubmit)} className="flex items-center gap-2">
                 <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
                 <Button 
                     type="button" 
