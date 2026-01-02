@@ -5,17 +5,27 @@ import { analyzeUserMessages } from '@/ai/flows/analyze-user-messages';
 import { findFunnyMedia } from '@/ai/flows/find-funny-media';
 import { startConversation as startConversationFlow } from '@/ai/flows/start-conversation';
 import { tailorResponsesToBreakupContext } from '@/ai/flows/tailor-responses-to-breakup-context';
-import type { Message } from '@/lib/types';
+import type { Message, EmotionPoint } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 export async function getAiChatResponse(
   userMessage: string,
   chatHistory: Message[],
+  emotionHistory: EmotionPoint[],
   photoDataUri?: string,
   aiPersonality?: string,
   conversationMode?: string
-): Promise<{ aiResponse: string; emotion: string, mediaUrl?: string } | { error: string }> {
+): Promise<
+  | {
+      aiResponse: string;
+      emotion: string;
+      mediaUrl?: string;
+      newAiPersonality?: string;
+    }
+  | { error: string }
+> {
   try {
+    let currentAiPersonality = aiPersonality;
     // If a photo is uploaded, we assume it's for context with a specific persona
     if (photoDataUri && (aiPersonality === 'Chatty Cabbie')) {
         const response = await tailorResponsesToBreakupContext({
@@ -45,6 +55,22 @@ export async function getAiChatResponse(
       }
     }
 
+    let newAiPersonality: string | undefined = undefined;
+
+    // Progressive emotion logic
+    if (
+      currentAiPersonality === 'Supportive Bestie' &&
+      emotionHistory.length > 1
+    ) {
+      const lastTwoEmotions = emotionHistory.slice(-2);
+      const isEscalating = lastTwoEmotions.every(e => e.value < -0.5); // e.g., angry, sad
+      if (isEscalating) {
+        newAiPersonality = 'They said WHAT?!';
+        currentAiPersonality = newAiPersonality;
+      }
+    }
+
+
     const pastConversations = chatHistory
       .slice(-10) // Limit history to last 10 messages for context
       .map(msg => `${msg.sender}: ${msg.text}`)
@@ -55,7 +81,7 @@ export async function getAiChatResponse(
         userMessage,
         pastConversations,
         photoDataUri,
-        aiPersonality,
+        aiPersonality: currentAiPersonality,
         conversationMode,
       }),
       analyzeUserMessages({
@@ -69,6 +95,7 @@ export async function getAiChatResponse(
     return {
       aiResponse: response.aiResponse,
       emotion: analysis.emotionalState,
+      newAiPersonality,
     };
   } catch (error) {
     console.error('Error in getAiChatResponse:', error);

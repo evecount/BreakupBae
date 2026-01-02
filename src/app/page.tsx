@@ -19,8 +19,8 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { Message } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import type { Message, EmotionPoint } from '@/lib/types';
+import { cn, mapEmotionToValue } from '@/lib/utils';
 import { AppLayout } from '@/components/app-layout';
 import {
   Select,
@@ -30,6 +30,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Label } from '@/components/ui/label';
+import { useSessionStorage } from '@/hooks/use-session-storage';
+
 
 const formSchema = z.object({
   message: z.string().min(1),
@@ -85,6 +87,8 @@ export default function ChatPage() {
   const [imageData, setImageData] = useState<string | null>(null);
   const [aiPersonality, setAiPersonality] = useState('Supportive Bestie');
   const [conversationSituation, setConversationSituation] = useState('Drunk Text');
+  const [emotionHistory, setEmotionHistory] = useSessionStorage<EmotionPoint[]>('emotion-history', []);
+
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -141,6 +145,7 @@ export default function ChatPage() {
       const result = await getAiChatResponse(
         newMessage.text,
         messages,
+        emotionHistory,
         attachedImageData ?? undefined,
         aiPersonality,
         conversationSituation,
@@ -154,6 +159,13 @@ export default function ChatPage() {
         });
         setMessages(messages);
       } else {
+        const newEmotionPoint: EmotionPoint = {
+          timestamp: Date.now(),
+          emotion: result.emotion,
+          value: mapEmotionToValue(result.emotion),
+        };
+        setEmotionHistory(prev => [...prev, newEmotionPoint]);
+
         const aiMessage: Message = {
           id: crypto.randomUUID(),
           text: result.aiResponse,
@@ -162,6 +174,10 @@ export default function ChatPage() {
           mediaUrl: result.mediaUrl,
         };
         setMessages(prev => [...prev, aiMessage]);
+
+        if (result.newAiPersonality) {
+          setAiPersonality(result.newAiPersonality);
+        }
       }
       setIsAiTyping(false);
     });
@@ -170,6 +186,7 @@ export default function ChatPage() {
   const handleSpinWheel = async () => {
     setIsSpinning(true);
     setMessages([]); // Clear existing messages
+    setEmotionHistory([]); // Clear emotion history
     
     // "Spin" for a bit to create anticipation
     await new Promise(resolve => setTimeout(resolve, 1000));
