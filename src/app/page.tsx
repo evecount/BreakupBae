@@ -46,7 +46,7 @@ const personas = [
   'You deserve better',
   'Doing an Adele',
   'Protective Older Brother',
-  'Clever Mum',
+  'Matter of Fact Mum',
   'Funny Dad',
   'Spicy Grandma Iris',
   'Ivanka the Bawse',
