@@ -26,6 +26,8 @@ export async function getAiChatResponse(
 > {
   try {
     let currentAiPersonality = aiPersonality;
+    let newAiPersonality: string | undefined = undefined;
+
     // If a photo is uploaded, we assume it's for context with a specific persona
     if (photoDataUri && (aiPersonality === 'Chatty Cabbie')) {
         const response = await tailorResponsesToBreakupContext({
@@ -54,8 +56,6 @@ export async function getAiChatResponse(
         emotion: 'humor', // Assign a specific emotion for funny interactions
       }
     }
-
-    let newAiPersonality: string | undefined = undefined;
 
     // Progressive emotion logic
     if (
@@ -92,10 +92,14 @@ export async function getAiChatResponse(
     revalidatePath('/');
     revalidatePath('/progress');
 
+    // Only return a new personality if it was changed by the logic, not by the user.
+    const finalNewAiPersonality = newAiPersonality === aiPersonality ? undefined : newAiPersonality;
+
+
     return {
       aiResponse: response.aiResponse,
       emotion: analysis.emotionalState,
-      newAiPersonality,
+      newAiPersonality: finalNewAiPersonality,
     };
   } catch (error) {
     console.error('Error in getAiChatResponse:', error);
