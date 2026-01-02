@@ -45,6 +45,9 @@ const personas = [
   'They said WHAT?!',
   'You deserve better',
   'Doing an Adele',
+  'Protective Older Brother',
+  'Clever Mum',
+  'Funny Dad',
 ];
 
 const situations = [
