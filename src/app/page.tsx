@@ -49,7 +49,7 @@ const personas = [
   'Clever Mum',
   'Funny Dad',
   'Spicy Grandma Iris',
-  'Slavic Ivanka',
+  'Ivanka the Bawse',
 ];
 
 const situations = [
